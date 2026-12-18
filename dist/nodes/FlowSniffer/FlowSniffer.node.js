@@ -409,10 +409,9 @@ class FlowSniffer {
             if (this.continueOnFail()) {
                 return [[{ json: { error: error.message, payload }, pairedItem: 0 }]];
             }
-            if (error instanceof n8n_workflow_1.NodeOperationError || error instanceof n8n_workflow_1.NodeApiError) {
-                throw error;
-            }
-            throw new n8n_workflow_1.NodeApiError(this.getNode(), error);
+            throw error instanceof n8n_workflow_1.NodeOperationError || error instanceof n8n_workflow_1.NodeApiError
+                ? error
+                : new n8n_workflow_1.NodeApiError(this.getNode(), error);
         }
         if (includeTiming && payload.timing) {
             payload.timing.triggerDurationMs = Date.now() - startTime;
@@ -420,7 +419,7 @@ class FlowSniffer {
         if (passThrough) {
             return [items];
         }
-        return [[{ json: payload }]];
+        return [[{ json: payload, pairedItem: { item: 0 } }]];
     }
 }
 exports.FlowSniffer = FlowSniffer;
