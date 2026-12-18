@@ -472,10 +472,10 @@ export class FlowSniffer implements INodeType {
 			if (this.continueOnFail()) {
 				return [[{ json: { error: (error as Error).message, payload }, pairedItem: 0 }]];
 			}
-			if (error instanceof NodeOperationError || error instanceof NodeApiError) {
-				throw error;
-			}
-			throw new NodeApiError(this.getNode(), error as JsonObject);
+			// n8n's own errors pass through unchanged; anything else is wrapped.
+			throw error instanceof NodeOperationError || error instanceof NodeApiError
+				? error
+				: new NodeApiError(this.getNode(), error as JsonObject);
 		}
 
 		// ── Add timing post-send ────────────────────────────────────────────
@@ -487,6 +487,6 @@ export class FlowSniffer implements INodeType {
 		if (passThrough) {
 			return [items];
 		}
-		return [[{ json: payload as IDataObject }]];
+		return [[{ json: payload as IDataObject, pairedItem: { item: 0 } }]];
 	}
 }
